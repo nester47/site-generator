@@ -1,6 +1,8 @@
 import { supabase } from '@/lib/supabase';
 import { notFound } from 'next/navigation';
 
+export const dynamic = 'force-dynamic';
+
 export default async function SitePage({
   params,
 }: {
@@ -16,6 +18,8 @@ export default async function SitePage({
 
   if (!site) notFound();
 
+  const photos: string[] = Array.isArray(site.photos) ? site.photos : [];
+
   return (
     <main className="min-h-screen bg-white">
       <header className="bg-green-700 text-white p-8 text-center">
@@ -25,6 +29,20 @@ export default async function SitePage({
 
       <section className="max-w-3xl mx-auto p-8 space-y-6">
         <p className="text-lg text-gray-700">{site.description}</p>
+
+        {/* Galerie photos */}
+        {photos.length > 0 && (
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {photos.map((url, i) => (
+              <img
+                key={i}
+                src={url}
+                alt={`Photo ${i + 1} de ${site.nom}`}
+                className="w-full h-40 object-cover rounded-lg shadow"
+              />
+            ))}
+          </div>
+        )}
 
         <div className="grid md:grid-cols-2 gap-6 pt-6">
           <div className="bg-gray-50 p-4 rounded">

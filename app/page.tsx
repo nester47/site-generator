@@ -1,64 +1,19 @@
-import { supabase } from '@/lib/supabase';
-import { notFound } from 'next/navigation';
+import SiteForm from '@/components/SiteForm';
 
-export default async function SitePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
+export const dynamic = 'force-dynamic';
 
-  const { data: site } = await supabase
-    .from('sites')
-    .select('*')
-    .eq('slug', slug)
-    .single();
-
-  if (!site) notFound();
-
+export default function Home() {
   return (
-    <main className="min-h-screen bg-white">
-      <header className="bg-green-700 text-white p-8 text-center">
-        <h1 className="text-4xl font-bold">{site.nom}</h1>
-        <p className="mt-2 text-green-100">{site.secteur}</p>
-      </header>
-
-      <section className="max-w-3xl mx-auto p-8 space-y-6">
-        <p className="text-lg text-gray-700">{site.description}</p>
-
-        <div className="grid md:grid-cols-2 gap-6 pt-6">
-          <div className="bg-gray-50 p-4 rounded">
-            <h3 className="font-semibold mb-2">🕐 Horaires</h3>
-            <p>{site.horaires || 'Non renseigné'}</p>
-          </div>
-          <div className="bg-gray-50 p-4 rounded">
-            <h3 className="font-semibold mb-2">📍 Adresse</h3>
-            <p>{site.adresse || 'Non renseignée'}</p>
-          </div>
-          <div className="bg-gray-50 p-4 rounded">
-            <h3 className="font-semibold mb-2">📞 Téléphone</h3>
-            <a href={`tel:${site.telephone}`} className="text-green-700">
-              {site.telephone}
-            </a>
-          </div>
-          <div className="bg-gray-50 p-4 rounded">
-            <h3 className="font-semibold mb-2">💬 WhatsApp</h3>
-            <a
-              href={`https://wa.me/${site.whatsapp.replace(/\+/g, '')}`}
-              className="text-green-700"
-            >
-              Commander
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <a
-        href={`https://wa.me/${site.whatsapp.replace(/\+/g, '')}`}
-        className="fixed bottom-6 right-6 bg-green-500 text-white p-4 rounded-full shadow-lg"
-      >
-        💬
-      </a>
+    <main className="min-h-screen bg-gray-50 py-12">
+      <div className="text-center mb-8 px-4">
+        <h1 className="text-3xl md:text-4xl font-bold">
+          Créez votre site vitrine gratuitement
+        </h1>
+        <p className="text-gray-600 mt-2">
+          En 2 minutes, sans compétence technique
+        </p>
+      </div>
+      <SiteForm />
     </main>
   );
 }

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 export default function SiteForm() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
   const [form, setForm] = useState({
     nom: '',
     secteur: '',
@@ -26,7 +27,28 @@ export default function SiteForm() {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
 
-    const { error } = await supabase.from('sites').insert({ ...form, slug });
+    // 1. Upload des photos dans Storage
+    const uploadedUrls: string[] = [];
+for (const file of files) {
+  const fileName = `${slug}-${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
+  const { error: uploadError } = await supabase.storage
+    .from('photos')
+    .upload(fileName, file);
+
+  if (uploadError) {
+    alert('Erreur upload photo : ' + uploadError.message);
+  } else {
+    const { data } = supabase.storage.from('photos').getPublicUrl(fileName);
+    uploadedUrls.push(data.publicUrl);
+  }
+}
+
+    // 2. Insertion dans la table avec les URLs des photos
+    const { error } = await supabase.from('sites').insert({
+      ...form,
+      slug,
+      photos: uploadedUrls,
+    });
 
     setLoading(false);
 
@@ -47,7 +69,7 @@ export default function SiteForm() {
         onChange={(e) => setForm({ ...form, nom: e.target.value })}
         className="w-full border p-3 rounded"
       />
-      <input
+      <input 
         placeholder="Secteur (restaurant, boutique...)"
         value={form.secteur}
         onChange={(e) => setForm({ ...form, secteur: e.target.value })}
@@ -86,6 +108,26 @@ export default function SiteForm() {
         onChange={(e) => setForm({ ...form, adresse: e.target.value })}
         className="w-full border p-3 rounded"
       />
+
+      {/* Champ d'upload des photos */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Photos (plusieurs possibles)
+        </label>
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          onChange={(e) => setFiles(Array.from(e.target.files || []))}
+          className="w-full border p-3 rounded"
+        />
+        {files.length > 0 && (
+          <p className="text-sm text-gray-500 mt-1">
+            {files.length} photo(s) sélectionnée(s)
+          </p>
+        )}
+      </div>
+
       <button
         type="submit"
         disabled={loading}
