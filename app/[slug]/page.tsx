@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { notFound } from 'next/navigation';
+import PhotoGallery from '@/components/PhotoGallery';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,40 +43,18 @@ export default async function SitePage({
 
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-10">
         
-        {/* Section Galerie Photos en Carrousel Horizontal */}
+        {/* Section Galerie Photos */}
         {photos.length > 0 && (
           <section>
             <h2 className="text-2xl font-bold text-gray-800 mb-4 text-center">
               Notre Galerie
             </h2>
-
-            {/* Conteneur avec défilement horizontal */}
-            <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 px-2 scrollbar-hide">
-              {photos.map((url, i) => (
-                <div
-                  key={i}
-                  className="snap-center shrink-0 w-[85vw] sm:w-[400px] overflow-hidden rounded-2xl shadow-md bg-white"
-                >
-                  <img
-                    src={url}
-                    alt={`Photo ${i + 1} de ${site.nom}`}
-                    className="w-full aspect-[4/3] object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-
-            {photos.length > 1 && (
-              <p className="text-center text-xs text-gray-400 mt-1">
-                Faites glisser pour voir plus de photos →
-              </p>
-            )}
+            <PhotoGallery photos={photos} nom={site.nom} />
           </section>
         )}
 
         {/* Section Informations Pratiques */}
         <section className="grid sm:grid-cols-2 gap-6">
-          
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4">
             <div className="text-3xl bg-green-100 p-3 rounded-xl">🕐</div>
             <div>
@@ -111,7 +90,6 @@ export default async function SitePage({
               </a>
             </div>
           </div>
-
         </section>
 
         {/* Bouton d'action principal */}
@@ -132,7 +110,6 @@ export default async function SitePage({
             Modifier ce site
           </a>
         </div>
-
       </div>
 
       {/* Pied de page */}
