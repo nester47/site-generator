@@ -20,45 +20,62 @@ export default function SiteForm() {
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setErrorMsg('');
+  e.preventDefault();
+  setLoading(true);
+  setErrorMsg('');
 
-    const slug = form.nom
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
+  const baseSlug = form.nom
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 
-    try {
-      const uploadedUrls: string[] = [];
+  const randomSuffix = Math.random().toString(36).substring(2, 6);
+  const slug = `${baseSlug}-${randomSuffix}`;
 
-      // 1. Upload des photos
-      for (const file of files) {
-        const fileName = `${slug}-${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
-        const { error: uploadError } = await supabase.storage
-          .from('photos')
-          .upload(fileName, file);
+  // Génère un PIN à 4 chiffres
+  const editPin = Math.floor(1000 + Math.random() * 9000).toString();
 
-        if (uploadError) {
-          console.error('Upload error:', uploadError);
-          setErrorMsg('Erreur photo : ' + uploadError.message);
-        } else {
-          const { data } = supabase.storage.from('photos').getPublicUrl(fileName);
-          uploadedUrls.push(data.publicUrl);
-        }
-      }
+  try {
+    const uploadedUrls: string[] = [];
 
-      // 2. Insertion dans la base
-      const { error } = await supabase.from('sites').insert({
-        ...form,
-        slug,
-        photos: uploadedUrls,
-      });
+    for (const file of files) {
+      const fileName = `${slug}-${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
+      const { error: uploadError } = await supabase.storage
+        .from('photos')
+        .upload(fileName, file);
 
-      if (error) {
-        setErrorMsg('Erreur : ' + error.message);
+      if (uploadError) {
+        setErrorMsg('Erreur photo : ' + uploadError.message);
+        setLoading(false);
         return;
       }
+
+      const { data } = supabase.storage.from('photos').getPublicUrl(fileName);
+      uploadedUrls.push(data.publicUrl);
+    }
+
+    const { error } = await supabase.from('sites').insert({
+      ...form,
+      slug,
+      photos: uploadedUrls,
+      edit_pin: editPin,
+    });
+
+    if (error) {
+      setErrorMsg('Erreur : ' + error.message);
+      return;
+    }
+
+    // Stocke le PIN en session pour l'afficher sur la vitrine (une seule fois)
+    sessionStorage.setItem(`pin_${slug}`, editPin);
+
+    router.push(`/${slug}`);
+  } catch (err: any) {
+    setErrorMsg('Erreur inattendue : ' + err.message);
+  } finally {
+    setLoading(false);
+  }
+};
 
       router.push(`/${slug}`);
     } catch (err: any) {
