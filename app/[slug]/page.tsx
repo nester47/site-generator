@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { notFound } from 'next/navigation';
 import PhotoGallery from '@/components/PhotoGallery';
 import { getTheme } from '@/lib/themes';
+import PinBanner from'@components/PinBanner';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,6 +43,8 @@ export default async function SitePage({
           )}
         </div>
       </header>
+ 
+     <PinBanner slug={slug} />
 
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-10">
         
