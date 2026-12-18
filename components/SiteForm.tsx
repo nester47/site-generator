@@ -30,8 +30,9 @@ export default function SiteForm() {
       .replace(/^-|-$/g, '');
 
     try {
-      // Upload photos
       const uploadedUrls: string[] = [];
+
+      // 1. Upload des photos
       for (const file of files) {
         const fileName = `${slug}-${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
         const { error: uploadError } = await supabase.storage
@@ -39,14 +40,15 @@ export default function SiteForm() {
           .upload(fileName, file);
 
         if (uploadError) {
-          console.warn('Upload échoué :', uploadError.message);
+          console.error('Upload error:', uploadError);
+          setErrorMsg('Erreur photo : ' + uploadError.message);
         } else {
           const { data } = supabase.storage.from('photos').getPublicUrl(fileName);
           uploadedUrls.push(data.publicUrl);
         }
       }
 
-      // Insertion dans la table
+      // 2. Insertion dans la base
       const { error } = await supabase.from('sites').insert({
         ...form,
         slug,
@@ -68,7 +70,6 @@ export default function SiteForm() {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-xl mx-auto space-y-4 p-6">
-      {/* ... tous vos inputs ... */}
       <input
         placeholder="Nom du commerce"
         required
@@ -76,7 +77,45 @@ export default function SiteForm() {
         onChange={(e) => setForm({ ...form, nom: e.target.value })}
         className="w-full border p-3 rounded"
       />
-      {/* ... autres champs ... */}
+      <input
+        placeholder="Secteur (restaurant, boutique...)"
+        value={form.secteur}
+        onChange={(e) => setForm({ ...form, secteur: e.target.value })}
+        className="w-full border p-3 rounded"
+      />
+      <textarea
+        placeholder="Description"
+        rows={3}
+        value={form.description}
+        onChange={(e) => setForm({ ...form, description: e.target.value })}
+        className="w-full border p-3 rounded"
+      />
+      <input
+        placeholder="Horaires (ex: Lun-Sam 8h-20h)"
+        value={form.horaires}
+        onChange={(e) => setForm({ ...form, horaires: e.target.value })}
+        className="w-full border p-3 rounded"
+      />
+      <input
+        placeholder="Téléphone"
+        required
+        value={form.telephone}
+        onChange={(e) => setForm({ ...form, telephone: e.target.value })}
+        className="w-full border p-3 rounded"
+      />
+      <input
+        placeholder="WhatsApp (ex: +2250700000000)"
+        required
+        value={form.whatsapp}
+        onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+        className="w-full border p-3 rounded"
+      />
+      <input
+        placeholder="Adresse"
+        value={form.adresse}
+        onChange={(e) => setForm({ ...form, adresse: e.target.value })}
+        className="w-full border p-3 rounded"
+      />
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
