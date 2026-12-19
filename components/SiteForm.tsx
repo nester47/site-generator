@@ -40,10 +40,12 @@ export default function SiteForm() {
     const uploadedUrls: string[] = [];
 
     for (const file of files) {
-      const fileName = `${slug}-${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
-      const { error: uploadError } = await supabase.storage
-        .from('photos')
-        .upload(fileName, file);
+  const compressedFile = await compressImage(file);
+  const fileName = `${slug}-${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
+  const { error: uploadError } = await supabase.storage
+    .from('photos')
+    .upload(fileName, compressedFile);
+  
 
       if (uploadError) {
         setErrorMsg('Erreur photo : ' + uploadError.message);
