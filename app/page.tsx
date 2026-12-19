@@ -1,4 +1,5 @@
 import SiteForm from '@/components/SiteForm';
+import MySiteButton from '@/components/MySiteButton'
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +14,7 @@ export default function Home() {
           En 2 minutes, sans compétence technique
         </p>
       </div>
+      <MySiteButton />
       <SiteForm />
     </main>
   );
