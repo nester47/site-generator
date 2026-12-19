@@ -2,7 +2,47 @@ import { supabase } from '@/lib/supabase';
 import { notFound } from 'next/navigation';
 import PhotoGallery from '@/components/PhotoGallery';
 import { getTheme } from '@/lib/themes';
-import PinBanner from'@components/PinBanner';
+import PinBanner from '@/components/PinBanner';
+import type { Metadata } from 'next';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+
+  const { data: site } = await supabase
+    .from('sites')
+    .select('nom, secteur, description, photos, adresse')
+    .eq('slug', slug)
+    .single();
+
+  if (!site) {
+    return { title: 'Site introuvable' };
+  }
+
+  const title = `${site.nom}${site.secteur ? ` — ${site.secteur}` : ''}`;
+  const description = site.description || `Découvrez ${site.nom} à ${site.adresse || 'Abidjan'}. Contactez-nous sur WhatsApp.`;
+  const image = Array.isArray(site.photos) && site.photos.length > 0 ? site.photos[0] : undefined;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      images: image ? [{ url: image }] : [],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: image ? [image] : [],
+    },
+  };
+}
 
 export const dynamic = 'force-dynamic';
 
