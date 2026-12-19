@@ -72,7 +72,8 @@ export default function SiteForm() {
     // Stocke le PIN en session pour l'afficher sur la vitrine (une seule fois)
     sessionStorage.setItem(`pin_${slug}`, editPin);
 
-    router.push(`/${slug}`);
+    localStorage.setItem('mon_site_slug', slug);
+router.replace(`/${slug}`);
   } catch (err: any) {
     setErrorMsg('Erreur inattendue : ' + err.message);
   } finally {
