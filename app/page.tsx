@@ -1,5 +1,5 @@
 import SiteForm from '@/components/SiteForm';
-import MySiteButton from '@/components/MySiteButton'
+import MySiteButton from '@/components/MySiteButton';
 
 export const dynamic = 'force-dynamic';
 
