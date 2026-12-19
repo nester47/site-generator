@@ -77,14 +77,6 @@ export default function SiteForm() {
   }
 };
 
-      router.push(`/${slug}`);
-    } catch (err: any) {
-      setErrorMsg('Erreur inattendue : ' + err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <form onSubmit={handleSubmit} className="max-w-xl mx-auto space-y-4 p-6">
       <input
