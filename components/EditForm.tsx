@@ -29,10 +29,11 @@ export default function EditForm({ site }: { site: any }) {
       let photos: string[] = Array.isArray(site.photos) ? site.photos : [];
 
       for (const file of files) {
-        const fileName = `${site.slug}-${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
-        const { error: uploadError } = await supabase.storage
-          .from('photos')
-          .upload(fileName, file);
+  const compressedFile = await compressImage(file);
+  const fileName = `${slug}-${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
+  const { error: uploadError } = await supabase.storage
+    .from('photos')
+    .upload(fileName, compressedFile);
 
         if (uploadError) {
           setErrorMsg('Erreur photo : ' + uploadError.message);
