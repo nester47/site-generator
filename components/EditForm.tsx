@@ -30,7 +30,7 @@ export default function EditForm({ site }: { site: any }) {
 
       for (const file of files) {
   const compressedFile = await compressImage(file);
-  const fileName = `${slug}-${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
+  const fileName = `${site.slug}-${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
   const { error: uploadError } = await supabase.storage
     .from('photos')
     .upload(fileName, compressedFile);
