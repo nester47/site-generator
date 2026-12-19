@@ -27,7 +27,6 @@ export default function EditForm({ site }: { site: any }) {
     try {
       let photos: string[] = Array.isArray(site.photos) ? site.photos : [];
 
-      // Upload nouvelles photos si présentes
       for (const file of files) {
         const fileName = `${site.slug}-${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
         const { error: uploadError } = await supabase.storage
@@ -51,7 +50,6 @@ export default function EditForm({ site }: { site: any }) {
 
       if (error) {
         setErrorMsg('Erreur : ' + error.message);
-        setLoading(false);
         return;
       }
 
