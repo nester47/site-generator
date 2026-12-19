@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
+import { compressImage } from '@/lib/compressImage';
 
 export default function SiteForm() {
   const router = useRouter();
