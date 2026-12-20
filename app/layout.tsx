@@ -14,10 +14,13 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://votre-domaine.vercel.app"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://site-generator-peach.vercel.app"
   ),
   title: "Générateur de Vitrines CI",
   description: "Créez votre site vitrine gratuitement en 2 minutes.",
+  verification: {
+    google: "tzWQvg-pClsdBqiwwNRTkJZ-muS6gtp_tFjBdWqoqgY",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
